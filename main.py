@@ -141,10 +141,10 @@ def fetch_upcoming_webinars():
                     "Recording": "Oui" if webinar.get("settings", {}).get("auto_recording") == "cloud" else "Non",
                     "Diffusion": "Sur inscription" if webinar.get("settings", {}).get("registration_type") == 1 else "Public"
                 })
-                
-                settings = webinar.get("settings", {})
+
+                print(json.dumps(webinar, indent=2, ensure_ascii=False))
+                settings = webinar.get("settings") or {}
                 registration_type = settings.get("registration_type")
-                print("Webinaire :", webinar.get("topic"))
                 print("Settings :", settings)
                 print("registration_type :", repr(registration_type))
                 print("Type Python :", type(registration_type))
