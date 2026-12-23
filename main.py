@@ -141,6 +141,13 @@ def fetch_upcoming_webinars():
                     "Recording": "Oui" if webinar.get("settings", {}).get("auto_recording") == "cloud" else "Non",
                     "Diffusion": "Sur inscription" if webinar.get("settings", {}).get("registration_type") == 1 else "Public"
                 })
+                
+                settings = webinar.get("settings", {})
+                registration_type = settings.get("registration_type")
+                print("Webinaire :", webinar.get("topic"))
+                print("Settings :", settings)
+                print("registration_type :", repr(registration_type))
+                print("Type Python :", type(registration_type))
 
             next_page_token = data.get("next_page_token", "")
             if not next_page_token:
@@ -238,6 +245,7 @@ def create_webinar(data: dict):
         "start_time": data["start_time"],
         "duration": int(data["duration"]),
         "timezone": "Europe/Paris",
+        "password": "",
         "settings": {
             "approval_type": 0,
             "registration_type": 1 if data["diffusion"] == "Sur inscription" else 3,
