@@ -134,44 +134,52 @@ def fetch_upcoming_webinars():
                 #if start_time_paris >= now_paris:
                 formatted_date = start_time_paris.strftime("%d/%m/%Y %H:%M")
 
+                webinar_id = webinar.get("id")
+                if not webinar_id:
+                    print("Webinaire ignoré : ID absent")
+                    continue
+                detail_url = (f"https://api.zoom.us/v2/webinars/{webinar_id}")
+                detail_response = requests.get(detail_url, headers=headers, timeout=30)
+    
+                if detail_response.status_code != 200:
+                    print(
+                        f"Erreur détail webinaire {webinar_id} : "
+                        f"{detail_response.status_code} - "
+                        f"{detail_response.text}"
+                    )
+                    continue
                 webinar_detail = detail_response.json()
                 
                 settings = webinar_detail.get("settings") or {}
                 registration_url = webinar_detail.get("registration_url")
                 approval_type = settings.get("approval_type")
-                
-                if registration_url:
-                    diffusion = "Sur inscription"
-                else:
-                    diffusion = "Public"
-                
+    
+                # La présence d'une URL d'inscription indique que le webinaire nécessite une inscription.
+                if registration_url: diffusion = "Sur inscription"
+                else: diffusion = "Public"
+    
                 validation = {
                     0: "Validation automatique",
                     1: "Validation manuelle",
                     2: "Pas de validation",
-                }.get(
-                    approval_type,
-                    f"Inconnu ({approval_type!r})"
-                )
-                
+                }.get(approval_type, f"Inconnu ({approval_type!r})")
+    
+                recording = ("Oui" if settings.get("auto_recording") == "cloud" else "Non")
+    
                 print("Diffusion :", diffusion)
                 print("Validation :", validation)
-                
+
                 webinars_list.append({
                     "Name": webinar_detail.get("topic"),
                     "Webinar ID": webinar_detail.get("id"),
                     "Date": formatted_date,
                     "Duration": webinar_detail.get("duration"),
-                    "Recording": (
-                        "Oui"
-                        if settings.get("auto_recording") == "cloud"
-                        else "Non"
-                    ),
+                    "Recording": recording,
                     "Diffusion": diffusion,
                     "Validation": validation,
                     "Registration URL": registration_url,
                 })
-
+                
                 """webinars_list.append({
                     "Name": webinar.get("topic"),
                     "Webinar ID": webinar.get("id"),
@@ -182,8 +190,7 @@ def fetch_upcoming_webinars():
                 })"""
 
             next_page_token = data.get("next_page_token", "")
-            if not next_page_token:
-                break
+            if not next_page_token: break
 
         return {"status": "ok", "count": len(webinars_list), "webinars": webinars_list}
 
