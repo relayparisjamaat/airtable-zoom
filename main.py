@@ -134,26 +134,34 @@ def fetch_upcoming_webinars():
                 #if start_time_paris >= now_paris:
                 formatted_date = start_time_paris.strftime("%d/%m/%Y %H:%M")
 
-                settings = webinar.get("settings") or {}
-                registration_url = webinar.get("registration_url")
+                webinar_detail = detail_response.json()
+                
+                settings = webinar_detail.get("settings") or {}
+                registration_url = webinar_detail.get("registration_url")
                 approval_type = settings.get("approval_type")
+                
                 if registration_url:
                     diffusion = "Sur inscription"
                 else:
                     diffusion = "Public"
+                
                 validation = {
                     0: "Validation automatique",
                     1: "Validation manuelle",
-                    2: "Pas de validation"
-                }.get(approval_type, f"Inconnu ({approval_type!r})")
+                    2: "Pas de validation",
+                }.get(
+                    approval_type,
+                    f"Inconnu ({approval_type!r})"
+                )
                 
                 print("Diffusion :", diffusion)
                 print("Validation :", validation)
+                
                 webinars_list.append({
-                    "Name": webinar.get("topic"),
-                    "Webinar ID": webinar.get("id"),
+                    "Name": webinar_detail.get("topic"),
+                    "Webinar ID": webinar_detail.get("id"),
                     "Date": formatted_date,
-                    "Duration": webinar.get("duration"),
+                    "Duration": webinar_detail.get("duration"),
                     "Recording": (
                         "Oui"
                         if settings.get("auto_recording") == "cloud"
@@ -163,7 +171,7 @@ def fetch_upcoming_webinars():
                     "Validation": validation,
                     "Registration URL": registration_url,
                 })
-                
+
                 """webinars_list.append({
                     "Name": webinar.get("topic"),
                     "Webinar ID": webinar.get("id"),
