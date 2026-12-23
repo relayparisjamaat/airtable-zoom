@@ -133,6 +133,26 @@ def fetch_upcoming_webinars():
                 # Filtrer ≥ aujourd'hui
                 #if start_time_paris >= now_paris:
                 formatted_date = start_time_paris.strftime("%d/%m/%Y %H:%M")
+
+                webinar_id = webinar["id"]
+
+                detail_url = f"https://api.zoom.us/v2/webinars/{webinar_id}"
+                
+                detail_response = requests.get(detail_url, headers=headers, timeout=30)
+                
+                print("Statut détail :", detail_response.status_code)
+                print("Réponse détail :", detail_response.text)
+                
+                detail_response.raise_for_status()
+                
+                webinar_detail = detail_response.json()
+                settings = webinar_detail.get("settings") or {}
+                
+                registration_type = settings.get("registration_type")
+                
+                print("Settings :", settings)
+                print("registration_type :", repr(registration_type))
+                
                 webinars_list.append({
                     "Name": webinar.get("topic"),
                     "Webinar ID": webinar.get("id"),
@@ -141,13 +161,6 @@ def fetch_upcoming_webinars():
                     "Recording": "Oui" if webinar.get("settings", {}).get("auto_recording") == "cloud" else "Non",
                     "Diffusion": "Sur inscription" if webinar.get("settings", {}).get("registration_type") == 1 else "Public"
                 })
-
-                print(json.dumps(webinar, indent=2, ensure_ascii=False))
-                settings = webinar.get("settings") or {}
-                registration_type = settings.get("registration_type")
-                print("Settings :", settings)
-                print("registration_type :", repr(registration_type))
-                print("Type Python :", type(registration_type))
 
             next_page_token = data.get("next_page_token", "")
             if not next_page_token:
